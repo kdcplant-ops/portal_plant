@@ -1,0 +1,196 @@
+/* ================= GENERAL ================= */
+body {
+    background: #f5f4f0;
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+.container {
+    width: 95%;
+    max-width: 1000px;
+    margin: 30px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px #ddd;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #d35400;
+    font-weight: bold;
+}
+
+/* ================= BUTTON GROUP ================= */
+.button-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.button-group button {
+    padding: 10px 18px;
+    border: none;
+    background: #e67e22;
+    color: white;
+    cursor: pointer;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.button-group button:hover {
+    background: #cf6d17;
+}
+
+/* ================= TABLE WRAPPER ================= */
+.table-wrapper {
+    width: 100%;
+    margin-top: 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* TEMPLATE GRID UTAMA (7 kolom) */
+:root {
+    --grid-cols: 
+        0.9fr   /* Kode */
+        1.6fr   /* Sparepart */
+        1.3fr   /* Tgl Order */
+        1fr     /* PIC */
+        1.5fr   /* Estimasi */
+        1.2fr   /* Install */
+        0.7fr;  /* Aksi */
+}
+
+.table-header,
+.table-row {
+    display: grid;
+    grid-template-columns: var(--grid-cols);
+    gap: 10px;
+    padding: 12px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    align-items: center;
+    text-align: center;
+}
+
+/* ================= HEADER ================= */
+.table-header {
+    background: #d35400;
+    color: white;
+    font-weight: bold;
+    border-bottom: 4px solid #b14500;
+    position: relative;
+}
+
+.table-header span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+    white-space: normal;
+}
+
+/* ================= ROW ================= */
+.table-row {
+    background: #f39c12;
+    color: white;
+    border-bottom: 2px solid #e67e22;
+}
+
+.table-row span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ================= ACTION ICON ================= */
+.table-row span:last-child img {
+    width: 20px;
+    height: 20px;
+}
+
+/* ================= POPUP ================= */
+.popup {
+    position: fixed;
+    top: 0; 
+    left: 0;
+    width: 100%; 
+    height: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.6);
+    z-index: 9999;
+}
+
+.popup-content {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    padding: 20px;
+    border-radius: 12px;
+    position: relative;
+}
+
+.popup-content form {
+    display: flex;
+    flex-direction: column;
+}
+
+.popup-content input {
+    padding: 10px;
+    margin-bottom: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* ================== MOBILE TABEL ONLY ================== */
+@media (max-width: 600px) {
+
+    /* Agar tabel tidak meledak */
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        padding-bottom: 10px;
+    }
+
+    /* Layout grid tabel */
+    .table-header,
+    .table-row {
+        display: grid;
+        grid-template-columns: 55px 90px 90px 80px 100px 100px 85px;
+        gap: 5px;
+        padding: 8px 5px;
+        font-size: 11px;
+        text-align: center;
+        align-items: center;
+        min-width: 700px; /* agar kolom tidak saling numpuk */
+    }
+
+    .table-header span,
+    .table-row span {
+        word-break: break-word;
+        white-space: normal;
+        line-height: 1.25;
+    }
+
+    /* Kolom AKSI */
+    .table-header span:last-child,
+    .table-row span:last-child {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        min-width: 90px;
+    }
+
+    .table-row span:last-child img {
+        width: 20px;
+        height: 20px;
+    }
+}

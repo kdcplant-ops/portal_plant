@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spare Part Backlog Planning</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>SPARE PART BACKLOG PLANNING SCHEDULE</h2>
+
+      <div class="button-group">
+        <button id="btnInput">+ INPUT</button>
+        <button>FILTER</button>
+        <button>FILTER</button>
+      </div>
+
+      <!-- POPUP INPUT -->
+      <div id="popupForm" class="popup">
+        <div class="popup-content">
+          <h3 id="popupTitle">Input Sparepart</h3>
+
+          <form id="formData">
+            <input type="hidden" name="rowId" />
+
+            <label>Kode:</label>
+            <input type="text" name="kode" />
+
+            <label>Sparepart:</label>
+            <input type="text" name="sparepart" />
+
+            <label>Tanggal Order:</label>
+            <input type="date" name="tgl_order" />
+
+            <label>PIC Order:</label>
+            <input type="text" name="PIC_Order" id="PIC_Order" />
+
+            <label>Estimasi Kedatangan:</label>
+            <input type="date" name="estimasi" />
+
+            <label>Actual:</label>
+            <input type="date" name="act" />
+
+            <button type="submit" class="btn-save">Simpan</button>
+            <button type="button" id="btnClose" class="btn-close">Tutup</button>
+          </form>
+        </div>
+      </div>
+
+<!-- TABLE -->
+<div class="table-wrapper">
+  <div class="table-container">
+      <div class="table-header">
+        <span>Kode</span>
+        <span>Sparepart</span>
+        <span>Tgl Order</span>
+        <span>PIC Order</span>
+        <span>Tanggal Estimasi</span>
+        <span>Tanggal Install</span>
+        <span>Aksi</span>
+      </div>
+
+      <div id="dataList"></div>
+  </div>
+</div>
+
+
+    <!-- JS -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const popup = document.getElementById("popupForm");
+        const btnInput = document.getElementById("btnInput");
+        const btnClose = document.getElementById("btnClose");
+        const dataList = document.getElementById("dataList");
+        const formData = document.getElementById("formData");
+        const popupTitle = document.getElementById("popupTitle");
+
+        const scriptURL =
+          "https://script.google.com/macros/s/AKfycbx_zcFxSIhFWWMNycrVaf26pxl_ZsoYwif1jVc5M9WLnJ_xnXAeK5bKBcDyXPQEpXjsEg/exec";
+
+        let editingRowId = null;
+
+        function asDateOnly(val) {
+          if (!val) return "";
+          if (typeof val === "string") {
+            if (val.includes("T")) return val.split("T")[0];
+            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+            if (val.includes("/")) {
+              const p = val.split("/");
+              return `${p[2]}-${p[1].padStart(2, "0")}-${p[0].padStart(
+                2,
+                "0"
+              )}`;
+            }
+            return val;
+          }
+          if (val instanceof Date) {
+            const y = val.getFullYear();
+            const m = String(val.getMonth() + 1).padStart(2, "0");
+            const d = String(val.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+          }
+          return String(val);
+        }
+
+        function loadData() {
+          fetch(scriptURL)
+            .then((res) => res.json())
+            .then((data) => {
+              dataList.innerHTML = "";
+
+              data.slice(1).forEach((row, index) => {
+                const [kode, sparepart, tgl_order, PIC_Order, estimasi, act] =
+                  row;
+                const rowId = index + 2;
+
+                const div = document.createElement("div");
+                div.classList.add("table-row");
+
+                div.innerHTML = `
+                  <span>${kode || ""}</span>
+                  <span>${sparepart || ""}</span>
+                  <span>${asDateOnly(tgl_order)}</span>
+                  <span>${PIC_Order || ""}</span>
+                  <span>${asDateOnly(estimasi)}</span>
+                  <span>${asDateOnly(act)}</span>
+                  <span style="display:flex; gap:6px;">
+                      <button class="edit-btn" title="Edit">✏️</button>
+                      <button class="delete-btn" title="Hapus">🗑️</button>
+                  </span>
+                `;
+
+                div.querySelector(".edit-btn").onclick = () => {
+                  popup.style.display = "flex";
+                  popupTitle.textContent = "Edit Data";
+                  editingRowId = rowId;
+
+                  formData.kode.value = kode || "";
+                  formData.sparepart.value = sparepart || "";
+                  formData.tgl_order.value = asDateOnly(tgl_order);
+                  formData.PIC_Order.value = PIC_Order || "";
+                  formData.estimasi.value = asDateOnly(estimasi);
+                  formData.act.value =
+                    act && act !== "-" ? asDateOnly(act) : "";
+                };
+
+                div.querySelector(".delete-btn").onclick = () => {
+                  if (!confirm("Hapus data ini?")) return;
+
+                  const fd = new FormData();
+                  fd.append("action", "delete");
+                  fd.append("rowId", rowId);
+
+                  fetch(scriptURL, { method: "POST", body: fd }).then(() =>
+                    loadData()
+                  );
+                };
+
+                dataList.appendChild(div);
+              });
+            });
+        }
+
+        loadData();
+
+        btnInput.onclick = () => {
+          popup.style.display = "flex";
+          popupTitle.textContent = "Input Sparepart";
+          editingRowId = null;
+          formData.reset();
+        };
+
+        btnClose.onclick = () => (popup.style.display = "none");
+
+        formData.addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const fd = new FormData();
+          fd.set("kode", formData.kode.value);
+          fd.set("sparepart", formData.sparepart.value);
+          fd.set("tgl_order", formData.tgl_order.value);
+          fd.set("PIC_Order", formData.PIC_Order.value);
+          fd.set("estimasi", formData.estimasi.value);
+          fd.set("act", formData.act.value);
+
+          if (editingRowId) {
+            fd.set("action", "edit");
+            fd.set("rowId", editingRowId);
+          } else {
+            fd.set("action", "add");
+          }
+
+          fetch(scriptURL, { method: "POST", body: fd }).then(() => {
+            popup.style.display = "none";
+            formData.reset();
+            loadData();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
